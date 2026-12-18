@@ -1,2 +1,3 @@
-/main.go
-/build/*
+server.go
+build/
+go.mod
