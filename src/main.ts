@@ -1,16 +1,7 @@
 import { CreateBoneSerpentNode, CreateDevourerNode, CreateDiggerNode, CreateGiantWormNode, GiantWorm, wormRemoved } from "./terraria_worm"
 
-for (let i = 0; i < 50; i++) {
-    let worm : GiantWorm = SpawnWorm()
-    // setTimeout(() => {
-    worm.updateLoopId = setInterval(
-        () => {
-            if (worm.removed) { clearInterval(worm.updateLoopId) }; 
-            worm.Update(1000/60) 
-        }, 
-        1000/60)
-    // } , i * 50)
-}
+let activeWorms : Array<GiantWorm> = []
+ChangeWormCount()
 
 function SpawnWorm() : GiantWorm {
     let worm : GiantWorm 
@@ -34,16 +25,33 @@ function SpawnWorm() : GiantWorm {
     return worm
 }
 
+function GetConfiguredWormCount() : number {
+    let input : HTMLInputElement = document.getElementById("wormCount") as HTMLInputElement
+    let newVal : number = input.valueAsNumber
+    return newVal
+}
+
+export function ChangeWormCount() {
+    let desiredCount : number = GetConfiguredWormCount()
+
+    while (desiredCount > activeWorms.length) {
+        let worm : GiantWorm = SpawnWorm()
+        activeWorms.push(worm)
+        worm.updateLoopId = setInterval(
+        () => {
+            if (worm.removed) { clearInterval(worm.updateLoopId) }; 
+            worm.Update(1000/60) 
+        }, 
+        1000/60)
+    }
+
+    while (desiredCount < activeWorms.length) {
+        let worm : GiantWorm = activeWorms.pop()!
+        worm.Kill(false)
+    }
+}
+
 window.addEventListener("wormRemoved", (e) => {
     let worm = SpawnWorm()
     setInterval(() => {worm.Update(1000/60)}, 1000/60)
 })
-// let worm2 : GiantWorm = CreateDiggerNode(30)
-// document.getElementById("body")!.appendChild(worm2.GetRootNode())
-
-// setTimeout(() => {setInterval(() => {worm2.Update(1000/60)}, 1000/60)}, 1000)   
- 
-// let worm3 : GiantWorm = CreateDevourerNode(30)
-// document.getElementById("body")!.appendChild(worm3.GetRootNode())
-
-// setTimeout(() => {setInterval(() => {worm3.Update(1000/60)}, 1000/60)}, 1500) 

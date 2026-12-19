@@ -1,16 +1,6 @@
 import { CreateBoneSerpentNode, CreateDevourerNode, CreateDiggerNode, CreateGiantWormNode } from "./terraria_worm.js";
-for (let i = 0; i < 50; i++) {
-    let worm = SpawnWorm();
-    // setTimeout(() => {
-    worm.updateLoopId = setInterval(() => {
-        if (worm.removed) {
-            clearInterval(worm.updateLoopId);
-        }
-        ;
-        worm.Update(1000 / 60);
-    }, 1000 / 60);
-    // } , i * 50)
-}
+let activeWorms = [];
+ChangeWormCount();
 function SpawnWorm() {
     let worm;
     let rand = Math.random() * 4;
@@ -29,14 +19,31 @@ function SpawnWorm() {
     document.getElementById("worms-container").appendChild(worm.GetRootNode());
     return worm;
 }
+function GetConfiguredWormCount() {
+    let input = document.getElementById("wormCount");
+    let newVal = input.valueAsNumber;
+    return newVal;
+}
+export function ChangeWormCount() {
+    let desiredCount = GetConfiguredWormCount();
+    while (desiredCount > activeWorms.length) {
+        let worm = SpawnWorm();
+        activeWorms.push(worm);
+        worm.updateLoopId = setInterval(() => {
+            if (worm.removed) {
+                clearInterval(worm.updateLoopId);
+            }
+            ;
+            worm.Update(1000 / 60);
+        }, 1000 / 60);
+    }
+    while (desiredCount < activeWorms.length) {
+        let worm = activeWorms.pop();
+        worm.Kill(false);
+    }
+}
 window.addEventListener("wormRemoved", (e) => {
     let worm = SpawnWorm();
     setInterval(() => { worm.Update(1000 / 60); }, 1000 / 60);
 });
-// let worm2 : GiantWorm = CreateDiggerNode(30)
-// document.getElementById("body")!.appendChild(worm2.GetRootNode())
-// setTimeout(() => {setInterval(() => {worm2.Update(1000/60)}, 1000/60)}, 1000)   
-// let worm3 : GiantWorm = CreateDevourerNode(30)
-// document.getElementById("body")!.appendChild(worm3.GetRootNode())
-// setTimeout(() => {setInterval(() => {worm3.Update(1000/60)}, 1000/60)}, 1500) 
 //# sourceMappingURL=main.js.map

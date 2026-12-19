@@ -37,7 +37,7 @@ export declare class GiantWorm {
     SimulateWorm(deltaTime: number): void;
     SetupBodyPartsSim(): void;
     SimulateBodyParts(deltaTime: number): void;
-    Remove(): void;
+    Kill(respawn?: boolean): void;
     ApplyPositionToSegment(segmentIdx: number, position: Vector2): void;
 }
 export declare function CreateGiantWormNode(length: number): GiantWorm;

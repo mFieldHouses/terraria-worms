@@ -214,7 +214,7 @@ export class GiantWorm {
             }
 
             if (this.positions[i]!.LengthTo(mousePos) < 50 && mouseClicked) {
-                this.Remove()
+                this.Kill()
                 break
             }
 
@@ -247,7 +247,7 @@ export class GiantWorm {
         this.opacity -= (deltaTime / 3) / 1000
     }
 
-    Remove() {
+    Kill(respawn : boolean = true) {
         setTimeout(() => {
             for (let i = 0; i < this.length; i++) {
                 this.rootNode!.removeChild(this.segments[i]!)
@@ -262,7 +262,11 @@ export class GiantWorm {
             clearInterval(this.updateLoopId)
 
         }, 3000)
-        window.dispatchEvent(wormRemoved)
+        
+        if (respawn) {
+            window.dispatchEvent(wormRemoved)
+        }
+
         this.killed = true
 
         this.SetupBodyPartsSim()
