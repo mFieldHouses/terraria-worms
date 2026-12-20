@@ -1,4 +1,4 @@
-import { CreateWormNode, SetOnlyMoveOutsideScreen } from "./terraria_worm.js";
+import { CreateWormNode, GiantWorm, SetOnlyMoveOutsideScreen } from "./terraria_worm.js";
 let wormWeights = new Map([
     ["Giant_Worm", 30],
     ["Digger", 30],
@@ -12,9 +12,9 @@ let wormWeights = new Map([
 ]);
 let wormMinLength = 3;
 let wormMaxLength = 30;
+UpdateWormMovementMode();
 UpdateWormLength();
-let activeWorms = [];
-ChangeWormCount();
+UpdateWormCount();
 function SpawnWorm() {
     let selectedWormNames = GetSelectedWorms();
     let rand = Math.floor(Math.random() * selectedWormNames.length);
@@ -27,11 +27,10 @@ function GetConfiguredWormCount() {
     let newVal = input.valueAsNumber;
     return newVal;
 }
-export function ChangeWormCount() {
+export function UpdateWormCount() {
     let desiredCount = GetConfiguredWormCount();
-    while (desiredCount > activeWorms.length) {
+    while (desiredCount > GiantWorm.activeWorms.length) {
         let worm = SpawnWorm();
-        activeWorms.push(worm);
         worm.updateLoopId = setInterval(() => {
             if (worm.removed) {
                 clearInterval(worm.updateLoopId);
@@ -40,8 +39,8 @@ export function ChangeWormCount() {
             worm.Update(1000 / 60);
         }, 1000 / 60);
     }
-    while (desiredCount < activeWorms.length) {
-        let worm = activeWorms.pop();
+    while (desiredCount < GiantWorm.activeWorms.length) {
+        let worm = GiantWorm.activeWorms[0];
         worm.Kill(false);
     }
 }
@@ -66,11 +65,15 @@ export function UpdateWormLength() {
         UpdateWormLength();
     }
 }
-export function UpdateWormMovementMode(state) {
-    console.log(state);
-    SetOnlyMoveOutsideScreen(state);
+export function UpdateWormMovementMode() {
+    SetOnlyMoveOutsideScreen(document.getElementById("wormsModeOutsideScreen").checked);
+}
+export function KillAllWorms() {
+    for (let i = 0; i < GiantWorm.activeWorms.length; i++) {
+        GiantWorm.activeWorms[i]?.Kill();
+    }
 }
 window.addEventListener("wormRemoved", (e) => {
-    ChangeWormCount();
+    UpdateWormCount();
 });
 //# sourceMappingURL=main.js.map

@@ -14,6 +14,7 @@ export declare class Vector2 {
     Multiply(withV: Vector2 | number): Vector2;
 }
 export declare class GiantWorm {
+    static activeWorms: Array<GiantWorm>;
     updateLoopId: number;
     length: number;
     killed: boolean;
@@ -29,7 +30,7 @@ export declare class GiantWorm {
     opacity: number;
     textures: Array<string>;
     texture_sizes: Array<Vector2>;
-    segment_center_offsets: Array<Vector2>;
+    texture_center_offsets: Array<Vector2>;
     constructor(length: number, textures: Array<string>);
     GetHeadToMouseDirection(): Vector2;
     GetRootNode(): HTMLElement | undefined;
@@ -38,6 +39,7 @@ export declare class GiantWorm {
     SimulateWorm(deltaTime: number): void;
     SetupBodyPartsSim(): void;
     SimulateBodyParts(deltaTime: number): void;
+    RemoveFromActiveWorms(worm: GiantWorm): void;
     Kill(respawn?: boolean): void;
     ApplyPositionToSegment(segmentIdx: number, position: Vector2): void;
 }

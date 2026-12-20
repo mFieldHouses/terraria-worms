@@ -119,7 +119,6 @@ export class GiantWorm {
         // console.log(this.positions[0])
         this.ApplyPositionToSegment(0, this.positions[0].Add(dv));
         this.segments[0].style.rotate = (this.headVelocity.Angle(new Vector2(0, -1)) * -1).toString() + "deg";
-        console.log(this.segments[0].style.rotate);
         for (let i = 1; i < this.segments.length; i++) {
             let desiredDistance = desiredSegmentDistance * this.texture_sizes[this.segment_texture_indices[i]].Y * desiredSegmentScale;
             if (this.positions[i].LengthTo(this.positions[i - 1]) > desiredDistance) {

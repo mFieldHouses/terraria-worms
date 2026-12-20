@@ -6,7 +6,6 @@ const screenGrow = 300
 let onlyMoveOutsideScreen : boolean = true
 
 export function SetOnlyMoveOutsideScreen(state : boolean) {
-    console.log(state)
     onlyMoveOutsideScreen = state
 }
 
@@ -76,6 +75,8 @@ let mousePos : Vector2 = new Vector2(window.innerWidth / 2, window.innerHeight /
 let mouseClicked : boolean = false
 
 export class GiantWorm {
+    static activeWorms : Array<GiantWorm> = []
+
     updateLoopId : number = 0
 
     length : number = 5 // Length of this worm
@@ -109,7 +110,7 @@ export class GiantWorm {
         new Vector2(14, 22)
     ]
 
-    segment_center_offsets : Array<Vector2> = []
+    texture_center_offsets : Array<Vector2> = []
 
     constructor(length : number, textures : Array<string>) {
         this.length = length
@@ -118,11 +119,20 @@ export class GiantWorm {
         this.texture_sizes = []
         this.segments = []
 
+        let imageSizesGenerated : boolean = false
+
         // generate texture sizes array
         for (let idx in textures) {
             let imgElement : HTMLImageElement = document.createElement("img")
-            imgElement.src = textures[idx]!
-            this.texture_sizes.push(new Vector2(imgElement.width, imgElement.height))
+            imgElement.src = textures[idx]!       
+                
+            imgElement.onload = (e) => {
+                this.texture_sizes.push(new Vector2(imgElement.naturalWidth, imgElement.naturalHeight))
+
+                let textureSize = new Vector2(imgElement.naturalWidth, imgElement.naturalHeight).Multiply(desiredSegmentScale)
+                let segmentCenterOffset : Vector2 = new Vector2(textureSize.X / 2, textureSize.Y / 2)
+                this.texture_center_offsets.push(segmentCenterOffset)
+            }
         }
         
         for (let i : number = 0; i < this.length; i++) {
@@ -142,14 +152,14 @@ export class GiantWorm {
         for (let i : number = 0; i < this.length; i++) {
             let img = document.createElement("img")
 
-            let textureSize : Vector2 = this.texture_sizes[this.segment_texture_indices[i]!]!.Multiply(desiredSegmentScale)
-            let segmentCenterOffset : Vector2 = new Vector2(textureSize.X / 2, textureSize.Y / 2)
-            this.segment_center_offsets[i] = segmentCenterOffset
+            // let textureSize : Vector2 = this.texture_sizes[this.segment_texture_indices[i]!]!.Multiply(desiredSegmentScale)
+            // let segmentCenterOffset : Vector2 = new Vector2(textureSize.X / 2, textureSize.Y / 2)
+            // this.segment_center_offsets[i] = segmentCenterOffset
 
             img.src = this.textures[this.segment_texture_indices[i] ?? 0] ?? ""
             img.style.imageRendering = "pixelated"
-            img.style.height = `${textureSize.Y}px`
-            img.style.width = `${textureSize.X}px`
+            // img.style.height = `${textureSize.Y}px`
+            // img.style.width = `${textureSize.X}px`
             img.style.position = "absolute"
             img.style.left = "0px"
             img.style.top = "0px"
@@ -163,6 +173,8 @@ export class GiantWorm {
         for (let i : number = this.length - 1; i >= 0; i--) {
             this.rootNode.appendChild(this.segments[i]!)
         }
+
+        GiantWorm.activeWorms.push(this)
     }
 
     GetHeadToMouseDirection() {
@@ -180,6 +192,15 @@ export class GiantWorm {
 
     Update(deltaTime : number) {
         if (this.removed) return
+
+        for (let i : number = 0; i < this.length; i++) {
+            let segmentTextureIdx : number = this.segment_texture_indices[i]!
+
+            if (this.texture_sizes[segmentTextureIdx]!.X != 0 && this.texture_sizes[segmentTextureIdx]!.Y != 0) {
+                this.segments[i]!.style.height = `${this.texture_sizes[segmentTextureIdx]!.Y * desiredSegmentScale}px`
+                this.segments[i]!.style.width = `${this.texture_sizes[segmentTextureIdx]!.X * desiredSegmentScale}px`
+            }
+        }
         
         // console.log(this.positions[0] ?? new Vector2(0, 0))
         if (this.killed) { this.SimulateBodyParts(deltaTime) }
@@ -266,7 +287,21 @@ export class GiantWorm {
         this.opacity -= (deltaTime / 3) / 1000
     }
 
+    RemoveFromActiveWorms(worm : GiantWorm) {
+        let newList : Array<GiantWorm> = []
+
+        for (let i = 0; i < GiantWorm.activeWorms.length; i++) {
+            if (GiantWorm.activeWorms[i] != worm) {
+                newList.push(GiantWorm.activeWorms[i]!)
+            }
+        }
+
+        GiantWorm.activeWorms = newList
+    }
+
     Kill(respawn : boolean = true) {
+        if (this.killed) {return}
+
         setTimeout(() => {
             for (let i = 0; i < this.length; i++) {
                 this.rootNode!.removeChild(this.segments[i]!)
@@ -288,6 +323,8 @@ export class GiantWorm {
 
         this.killed = true
 
+        this.RemoveFromActiveWorms(this)
+
         this.SetupBodyPartsSim()
     }
 
@@ -295,9 +332,10 @@ export class GiantWorm {
         this.positions[segmentIdx] = position
 
         // console.log(this.positions[segmentIdx])
+        let segmentTextureIdx : number = this.segment_texture_indices[segmentIdx]!
 
-        this.segments[segmentIdx]!.style.left = (position.X - this.segment_center_offsets[segmentIdx]!.X).toString() + "px"
-        this.segments[segmentIdx]!.style.top = (position.Y - this.segment_center_offsets[segmentIdx]!.Y).toString() + "px"
+        this.segments[segmentIdx]!.style.left = (position.X - this.texture_center_offsets[segmentTextureIdx]!.X).toString() + "px"
+        this.segments[segmentIdx]!.style.top = (position.Y - this.texture_center_offsets[segmentTextureIdx]!.Y).toString() + "px"
     }
 }
 
@@ -310,8 +348,6 @@ export function CreateWormNode(length : number, dirName : string) {
             "src/" + dirName + "/Tail.png"
         ]
     )
-
-    console.log("length: " + length)
 
     return worm
 }

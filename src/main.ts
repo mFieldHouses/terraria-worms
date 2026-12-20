@@ -16,10 +16,12 @@ let wormWeights : Map<string, number> = new Map<string, number>(
 
 let wormMinLength : number = 3
 let wormMaxLength : number = 30
+
+UpdateWormMovementMode()
+
 UpdateWormLength()
 
-let activeWorms : Array<GiantWorm> = []
-ChangeWormCount()
+UpdateWormCount()
 
 function SpawnWorm() : GiantWorm {
     let selectedWormNames : Array<string> = GetSelectedWorms()
@@ -37,12 +39,11 @@ function GetConfiguredWormCount() : number {
     return newVal
 }
 
-export function ChangeWormCount() {
+export function UpdateWormCount() {
     let desiredCount : number = GetConfiguredWormCount()
 
-    while (desiredCount > activeWorms.length) {
+    while (desiredCount > GiantWorm.activeWorms.length) {
         let worm : GiantWorm = SpawnWorm()
-        activeWorms.push(worm)
         worm.updateLoopId = setInterval(
         () => {
             if (worm.removed) { clearInterval(worm.updateLoopId) }; 
@@ -51,8 +52,8 @@ export function ChangeWormCount() {
         1000/60)
     }
 
-    while (desiredCount < activeWorms.length) {
-        let worm : GiantWorm = activeWorms.pop()!
+    while (desiredCount < GiantWorm.activeWorms.length) {
+        let worm : GiantWorm = GiantWorm.activeWorms[0]!
         worm.Kill(false)
     }
 }
@@ -83,11 +84,16 @@ export function UpdateWormLength() {
     }
 }
 
-export function UpdateWormMovementMode(state : boolean) {
-    console.log(state)
-    SetOnlyMoveOutsideScreen(state)
+export function UpdateWormMovementMode() {
+    SetOnlyMoveOutsideScreen((document.getElementById("wormsModeOutsideScreen")! as HTMLInputElement).checked)
+}
+
+export function KillAllWorms() {
+    for (let i : number = 0; i < GiantWorm.activeWorms.length; i++) {
+        GiantWorm.activeWorms[i]?.Kill()
+    }
 }
 
 window.addEventListener("wormRemoved", (e) => {
-    ChangeWormCount()
+    UpdateWormCount()
 })

@@ -3,7 +3,6 @@ const desiredSegmentDistance = 0.85;
 const screenGrow = 300;
 let onlyMoveOutsideScreen = true;
 export function SetOnlyMoveOutsideScreen(state) {
-    console.log(state);
     onlyMoveOutsideScreen = state;
 }
 export const wormRemoved = new CustomEvent("wormRemoved");
@@ -55,6 +54,7 @@ export class Vector2 {
 let mousePos = new Vector2(window.innerWidth / 2, window.innerHeight / 2);
 let mouseClicked = false;
 export class GiantWorm {
+    static activeWorms = [];
     updateLoopId = 0;
     length = 5; // Length of this worm
     killed = false;
@@ -78,17 +78,23 @@ export class GiantWorm {
         new Vector2(14, 18),
         new Vector2(14, 22)
     ];
-    segment_center_offsets = [];
+    texture_center_offsets = [];
     constructor(length, textures) {
         this.length = length;
         this.textures = textures;
         this.texture_sizes = [];
         this.segments = [];
+        let imageSizesGenerated = false;
         // generate texture sizes array
         for (let idx in textures) {
             let imgElement = document.createElement("img");
             imgElement.src = textures[idx];
-            this.texture_sizes.push(new Vector2(imgElement.width, imgElement.height));
+            imgElement.onload = (e) => {
+                this.texture_sizes.push(new Vector2(imgElement.naturalWidth, imgElement.naturalHeight));
+                let textureSize = new Vector2(imgElement.naturalWidth, imgElement.naturalHeight).Multiply(desiredSegmentScale);
+                let segmentCenterOffset = new Vector2(textureSize.X / 2, textureSize.Y / 2);
+                this.texture_center_offsets.push(segmentCenterOffset);
+            };
         }
         for (let i = 0; i < this.length; i++) {
             this.segment_texture_indices.push(1);
@@ -101,13 +107,13 @@ export class GiantWorm {
         // console.log(this.rootNode instanceof Node)
         for (let i = 0; i < this.length; i++) {
             let img = document.createElement("img");
-            let textureSize = this.texture_sizes[this.segment_texture_indices[i]].Multiply(desiredSegmentScale);
-            let segmentCenterOffset = new Vector2(textureSize.X / 2, textureSize.Y / 2);
-            this.segment_center_offsets[i] = segmentCenterOffset;
+            // let textureSize : Vector2 = this.texture_sizes[this.segment_texture_indices[i]!]!.Multiply(desiredSegmentScale)
+            // let segmentCenterOffset : Vector2 = new Vector2(textureSize.X / 2, textureSize.Y / 2)
+            // this.segment_center_offsets[i] = segmentCenterOffset
             img.src = this.textures[this.segment_texture_indices[i] ?? 0] ?? "";
             img.style.imageRendering = "pixelated";
-            img.style.height = `${textureSize.Y}px`;
-            img.style.width = `${textureSize.X}px`;
+            // img.style.height = `${textureSize.Y}px`
+            // img.style.width = `${textureSize.X}px`
             img.style.position = "absolute";
             img.style.left = "0px";
             img.style.top = "0px";
@@ -120,6 +126,7 @@ export class GiantWorm {
         for (let i = this.length - 1; i >= 0; i--) {
             this.rootNode.appendChild(this.segments[i]);
         }
+        GiantWorm.activeWorms.push(this);
     }
     GetHeadToMouseDirection() {
         // console.log(mousePos)
@@ -134,6 +141,13 @@ export class GiantWorm {
     Update(deltaTime) {
         if (this.removed)
             return;
+        for (let i = 0; i < this.length; i++) {
+            let segmentTextureIdx = this.segment_texture_indices[i];
+            if (this.texture_sizes[segmentTextureIdx].X != 0 && this.texture_sizes[segmentTextureIdx].Y != 0) {
+                this.segments[i].style.height = `${this.texture_sizes[segmentTextureIdx].Y * desiredSegmentScale}px`;
+                this.segments[i].style.width = `${this.texture_sizes[segmentTextureIdx].X * desiredSegmentScale}px`;
+            }
+        }
         // console.log(this.positions[0] ?? new Vector2(0, 0))
         if (this.killed) {
             this.SimulateBodyParts(deltaTime);
@@ -200,7 +214,19 @@ export class GiantWorm {
         }
         this.opacity -= (deltaTime / 3) / 1000;
     }
+    RemoveFromActiveWorms(worm) {
+        let newList = [];
+        for (let i = 0; i < GiantWorm.activeWorms.length; i++) {
+            if (GiantWorm.activeWorms[i] != worm) {
+                newList.push(GiantWorm.activeWorms[i]);
+            }
+        }
+        GiantWorm.activeWorms = newList;
+    }
     Kill(respawn = true) {
+        if (this.killed) {
+            return;
+        }
         setTimeout(() => {
             for (let i = 0; i < this.length; i++) {
                 this.rootNode.removeChild(this.segments[i]);
@@ -216,13 +242,15 @@ export class GiantWorm {
             window.dispatchEvent(wormRemoved);
         }
         this.killed = true;
+        this.RemoveFromActiveWorms(this);
         this.SetupBodyPartsSim();
     }
     ApplyPositionToSegment(segmentIdx, position) {
         this.positions[segmentIdx] = position;
         // console.log(this.positions[segmentIdx])
-        this.segments[segmentIdx].style.left = (position.X - this.segment_center_offsets[segmentIdx].X).toString() + "px";
-        this.segments[segmentIdx].style.top = (position.Y - this.segment_center_offsets[segmentIdx].Y).toString() + "px";
+        let segmentTextureIdx = this.segment_texture_indices[segmentIdx];
+        this.segments[segmentIdx].style.left = (position.X - this.texture_center_offsets[segmentTextureIdx].X).toString() + "px";
+        this.segments[segmentIdx].style.top = (position.Y - this.texture_center_offsets[segmentTextureIdx].Y).toString() + "px";
     }
 }
 export function CreateWormNode(length, dirName) {
@@ -231,7 +259,6 @@ export function CreateWormNode(length, dirName) {
         "src/" + dirName + "/Body.png",
         "src/" + dirName + "/Tail.png"
     ]);
-    console.log("length: " + length);
     return worm;
 }
 onmousemove = (e) => {
