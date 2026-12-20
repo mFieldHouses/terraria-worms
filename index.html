@@ -28,6 +28,10 @@
                 cursor: pointer;
             }
 
+            .control-label {
+                /* text-align: end; */
+            }
+
             .control-container {
                 display: flex;
                 flex-direction: row;
@@ -36,9 +40,24 @@
                 background-color: #000000a0;
             }
 
-            .control-subcontainer {
+            .control-subcontainer-left {
                 display: flex;
-                width: 50%;
+                width: 33%;
+                display: flex; 
+                flex-direction: column;
+            }
+
+            .control-subcontainer-right {
+                display: flex;
+                width: 66%;
+                display: flex; 
+                flex-direction: column;
+            }
+
+            .worm-icon {
+                /* rotate: 90deg; */
+                align-self: center;
+                margin: 5px;
             }
 
         </style>
@@ -47,7 +66,7 @@
 
 </head>
 <body style="margin: 10px; height: 100%; overflow: hidden; height:100vh; background-image: url('src/background.webp'); background-size: 75px; background-color: rgb(78, 78, 78); background-blend-mode: multiply; image-rendering: pixelated;" id="body">
-    <!-- <img src="src/background.webp" style="background-repeat: repeat-y; height: 100vh; width:100vw; position: absolute; left: 0; top: 0; user-select: none; image-rendering: pixelated; opacity: 0.15;" draggable="false"> -->
+    <!-- <img src="src/background.png" style="background-repeat: repeat-y; height: 100vh; width:100vw; position: absolute; left: 0; top: 0; user-select: none; image-rendering: pixelated; opacity: 0.15;" draggable="false"> -->
     <script type="module" src="src/main.js"></script>
         
     <script type="module">
@@ -74,38 +93,80 @@
     <div id="worms-container"></div>
 
     <div id="control-panel" style="margin: 20px; right: 0; top: 0; background-image: url('src/panel.png'); image-rendering: pixelated; background-size: 64px; position: absolute; z-index: 2; border-radius: 2px; box-shadow: 0px 0px 50px #000000a0;">
-        <button id="controlPanelButton", class="paragraph-text control-panel-button" style="width:100%; background: none; mix-blend-mode: normal; border: none; border-radius: 2px; text-align: left; text-align: center; font-size: 22px; padding: 5px; align-content: center;" onclick="if (!controlPanelOpen) {document.getElementById('controls').style.display = 'flex'; controlPanelOpen = true; document.getElementById('controlPanelButton').textContent = 'Control Panel'} else {document.getElementById('controls').style.display = 'none'; controlPanelOpen = false; document.getElementById('controlPanelButton').textContent = 'Control Panel (+)'}">Control Panel (+)</button>
-        <div id="controls" style="display: none; padding: 5px; gap: 5px; flex-direction: column;">
+        <button id="controlPanelButton", class="paragraph-text control-panel-button" style="width:100%; background: none; mix-blend-mode: normal; border: none; border-radius: 2px; text-align: end; font-size: 22px; padding: 5px;" onclick="if (!controlPanelOpen) {document.getElementById('controls').style.display = 'flex'; controlPanelOpen = true; document.getElementById('controlPanelButton').textContent = 'Control Panel'} else {document.getElementById('controls').style.display = 'none'; controlPanelOpen = false; document.getElementById('controlPanelButton').textContent = 'Control Panel (+)'}">Control Panel (+)</button>
+        <div id="controls" style="display: none; padding: 5px; gap: 5px; flex-direction: column; overflow-y: auto; max-height: 80vh">
             
             <!-- Follow Mouse Mode -->
             <div class="control-container">
-                <div class="control-subcontainer">
-                    <p class="paragraph-text" style="margin: 0px; align-content: center;" title="Mouse Following Mode: When worms should be able to move towards your mouse.">Mouse Following Mode</p>
+                <div class="control-subcontainer-left">
+                    <p class="paragraph-text control-label" style="margin: 0px;" title="Mouse Following Mode: When worms should be able to move towards your mouse.">Mouse Following Mode</p>
                 </div>
-                <div class="control-subcontainer">
-                    <div style="display: flex; flex-direction: column;">
-                        <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
-                            <input type="radio" name="wormsMode" id="wormsModeOutsideScreen" checked="true" class="control-panel-sub-button">
-                            <label for="wormsModeOutsideScreen" class="paragraph-text control-panel-button">When Outside Screen</label>
-                        </div>
-                        <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
-                            <input type="radio" name="wormsMode" id="wormsModeAlways" class="control-panel-sub-button">
-                            <label for="wormsModeAlways" class="paragraph-text control-panel-button">Always</label>
-                        </div>
+                <div class="control-subcontainer-right">
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="radio" name="wormsMode" id="wormsModeOutsideScreen" checked="true" class="control-panel-sub-button">
+                        <label for="wormsModeOutsideScreen" class="paragraph-text control-panel-button">When Outside Screen</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="radio" name="wormsMode" id="wormsModeAlways" class="control-panel-sub-button">
+                        <label for="wormsModeAlways" class="paragraph-text control-panel-button">Always</label>
                     </div>
                 </div>
             </div>
 
             <!-- Worm Count -->
             <div class="control-container">
-                <div class="control-subcontainer">
-                    <p class="paragraph-text" style="margin: 0px; align-content: center; height: 100%;" title="Worm Count: The amount of worms present on your screen at any time.">Worm Count</p>
+                <div class="control-subcontainer-left">
+                    <p class="paragraph-text control-label" style="margin: 0px; height: 100%;" title="Worm Count: The amount of worms present on your screen at any time.">Worm Count</p>
                 </div>
-                <div class="control-subcontainer">
+                <div class="control-subcontainer-right">
                     <input type="number" id="wormCount" value=10 min=1 max=500 style="width:100%; color:black; text-align: center;" class="paragraph-text" onchange="ChangeWormCount()">
                 </div>
             </div>
 
+            <!-- Selected Worm Types -->
+            <div class="control-container">
+                <div class="control-subcontainer-left">
+                    <p class="paragraph-text control-label" style="margin: 0px; height: 100%;" title="Worm Selection: The worm types that can spawn.">Worm Selection</p>
+                </div>
+                <div class="control-subcontainer-right" id="wormButtonList">
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Giant_Worm" id="Giant_Worm" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Giant_Worm" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Giant_Worm/Head.png" class="worm-icon">(Giant Worm)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Digger" id="Digger" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Digger" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Digger/Head.png" class="worm-icon">(Digger)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Devourer" id="Devourer" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Devourer" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Devourer/Head.png" class="worm-icon">(Devourer)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="World_Feeder" id="World_Feeder" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="World_Feeder" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/World_Feeder/Head.png" class="worm-icon">(World Feeder)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Tomb_Crawler" id="Tomb_Crawler" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Tomb_Crawler" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Tomb_Crawler/Head.png" class="worm-icon">(Tomb Crawler)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Dune_Splicer" id="Dune_Splicer" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Dune_Splicer" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Dune_Splicer/Head.png" class="worm-icon">(Dune Splicer)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Bone_Serpent" id="Bone_Serpent" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Bone_Serpent" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Bone_Serpent/Head.png" class="worm-icon">(Bone Serpent)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="Eater_Of_Worlds" id="Eater_Of_Worlds" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="Eater_Of_Worlds" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/Eater_Of_Worlds/Head.png" class="worm-icon">(Eater Of Worlds)</label>
+                    </div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: nowrap;">
+                        <input type="checkbox" name="The_Destroyer" id="The_Destroyer" class="control-panel-sub-button" style="margin-left: 0;" checked>
+                        <label for="The_Destroyer" class="paragraph-text control-panel-button" style="font-size: 18px; display:flex; align-items:center"><img src="src/The_Destroyer/Head.png" class="worm-icon">(The Destroyer)</label>
+                    </div>
+                </div>
+            </div>
             
         </div>
     </div>

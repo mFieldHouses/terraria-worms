@@ -29,7 +29,7 @@ export declare class GiantWorm {
     textures: Array<string>;
     texture_sizes: Array<Vector2>;
     segment_center_offsets: Array<Vector2>;
-    constructor(length: number, textures: Array<string>, texture_sizes: Array<Vector2>);
+    constructor(length: number, textures: Array<string>);
     GetHeadToMouseDirection(): Vector2;
     GetRootNode(): HTMLElement | undefined;
     isOutsidePageBoundaries(): boolean;
@@ -40,8 +40,5 @@ export declare class GiantWorm {
     Kill(respawn?: boolean): void;
     ApplyPositionToSegment(segmentIdx: number, position: Vector2): void;
 }
-export declare function CreateGiantWormNode(length: number): GiantWorm;
-export declare function CreateDiggerNode(length: number): GiantWorm;
-export declare function CreateDevourerNode(length: number): GiantWorm;
-export declare function CreateBoneSerpentNode(length: number): GiantWorm;
+export declare function CreateWormNode(length: number, dirName: string): GiantWorm;
 //# sourceMappingURL=terraria_worm.d.ts.map

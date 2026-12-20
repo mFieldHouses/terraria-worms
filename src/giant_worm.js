@@ -54,9 +54,9 @@ export class GiantWorm {
     segments = []; // Actual segment image nodes
     headVelocity;
     textures = [
-        "src/Giant_Worm/Giant_Worm_Head.webp",
-        "src/Giant_Worm/Giant_Worm_Body.webp",
-        "src/Giant_Worm/Giant_Worm_Tail.webp"
+        "src/Giant_Worm/Giant_Worm_Head.png",
+        "src/Giant_Worm/Giant_Worm_Body.png",
+        "src/Giant_Worm/Giant_Worm_Tail.png"
     ];
     texture_sizes = [
         new Vector2(18, 24),
