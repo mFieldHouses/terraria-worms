@@ -1,4 +1,4 @@
-import { CreateWormNode } from "./terraria_worm.js";
+import { CreateWormNode, SetOnlyMoveOutsideScreen } from "./terraria_worm.js";
 let wormWeights = new Map([
     ["Giant_Worm", 30],
     ["Digger", 30],
@@ -10,12 +10,15 @@ let wormWeights = new Map([
     ["Eater_Of_Worlds", 2],
     ["The_Destroyer", 1],
 ]);
+let wormMinLength = 3;
+let wormMaxLength = 30;
+UpdateWormLength();
 let activeWorms = [];
 ChangeWormCount();
 function SpawnWorm() {
     let selectedWormNames = GetSelectedWorms();
     let rand = Math.floor(Math.random() * selectedWormNames.length);
-    let worm = CreateWormNode(Math.floor(30 * Math.random() + 3), selectedWormNames[rand]);
+    let worm = CreateWormNode(Math.floor(wormMinLength + (wormMaxLength - wormMinLength + 1) * Math.random()), selectedWormNames[rand]);
     document.getElementById("worms-container").appendChild(worm.GetRootNode());
     return worm;
 }
@@ -42,21 +45,6 @@ export function ChangeWormCount() {
         worm.Kill(false);
     }
 }
-// function CreateWormButton(wormName : string) {
-//     let rootDiv : HTMLDivElement = document.createElement("div")
-//     rootDiv.style.display = "flex"
-//     rootDiv.style.flexDirection = "row"
-//     rootDiv.style.flexWrap = "nowrap"
-//     let checkBox : HTMLInputElement = document.createElement("input")
-//     checkBox.name = wormName.replace(" ", "")
-//     checkBox.id = checkBox.name
-//     checkBox.type = "checkbox"
-//     checkBox.checked = true
-//     checkBox.style.marginLeft = "0px"
-//     checkBox.className = "control-panel-sub-button"
-//     let label : HTMLLabelElement = document.createElement("label")
-//     label.htmlFor = checkBox.id
-// }
 function GetSelectedWorms() {
     let result = [];
     let elements = document.getElementById("wormButtonList").getElementsByTagName("input");
@@ -68,8 +56,19 @@ function GetSelectedWorms() {
             }
         }
     }
-    console.log(result);
     return result;
+}
+export function UpdateWormLength() {
+    wormMinLength = document.getElementById("wormLengthMin").valueAsNumber;
+    wormMaxLength = document.getElementById("wormLengthMax").valueAsNumber;
+    if (wormMaxLength < wormMinLength) {
+        document.getElementById("wormLengthMax").value = wormMinLength.toString();
+        UpdateWormLength();
+    }
+}
+export function UpdateWormMovementMode(state) {
+    console.log(state);
+    SetOnlyMoveOutsideScreen(state);
 }
 window.addEventListener("wormRemoved", (e) => {
     ChangeWormCount();

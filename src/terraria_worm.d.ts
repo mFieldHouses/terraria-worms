@@ -1,3 +1,4 @@
+export declare function SetOnlyMoveOutsideScreen(state: boolean): void;
 export declare const wormRemoved: CustomEvent<unknown>;
 export declare class Vector2 {
     X: number;

@@ -3,6 +3,13 @@ const desiredSegmentDistance : number = 0.85
 
 const screenGrow = 300
 
+let onlyMoveOutsideScreen : boolean = true
+
+export function SetOnlyMoveOutsideScreen(state : boolean) {
+    console.log(state)
+    onlyMoveOutsideScreen = state
+}
+
 export const wormRemoved = new CustomEvent("wormRemoved")
 
 export class Vector2 {
@@ -65,7 +72,7 @@ export class Vector2 {
     }
 }
 
-let mousePos : Vector2 = new Vector2(0,0)
+let mousePos : Vector2 = new Vector2(window.innerWidth / 2, window.innerHeight / 2)
 let mouseClicked : boolean = false
 
 export class GiantWorm {
@@ -118,12 +125,12 @@ export class GiantWorm {
             this.texture_sizes.push(new Vector2(imgElement.width, imgElement.height))
         }
         
-        for (let i : number = 0; i < length; i++) {
+        for (let i : number = 0; i < this.length; i++) {
             this.segment_texture_indices.push(1)
         }
 
-        this.segment_texture_indices[0] = 0
         this.segment_texture_indices[this.segment_texture_indices.length - 1] = 2
+        this.segment_texture_indices[0] = 0
 
         this.headVelocity = new Vector2(0, 0)
 
@@ -132,7 +139,7 @@ export class GiantWorm {
 
         // console.log(this.rootNode instanceof Node)
 
-        for (let i : number = 0; i < length; i++) {
+        for (let i : number = 0; i < this.length; i++) {
             let img = document.createElement("img")
 
             let textureSize : Vector2 = this.texture_sizes[this.segment_texture_indices[i]!]!.Multiply(desiredSegmentScale)
@@ -153,9 +160,7 @@ export class GiantWorm {
         }
 
         // add elements in reverse order to make sure the head is the last to get added and thus always on top the other segments of this worm
-        for (let i : number = length - 1; i >= 0; i--) {
-            console.log(i)
-            console.log(length)
+        for (let i : number = this.length - 1; i >= 0; i--) {
             this.rootNode.appendChild(this.segments[i]!)
         }
     }
@@ -184,8 +189,9 @@ export class GiantWorm {
     }
 
     SimulateWorm(deltaTime : number) {
-        let dv
-        if (this.isOutsidePageBoundaries()) {
+        let dv = new Vector2(0,0)
+
+        if (this.isOutsidePageBoundaries() || !onlyMoveOutsideScreen) {
             let headToMouse : Vector2 = this.GetHeadToMouseDirection()
             headToMouse.Normalize()
             
@@ -193,7 +199,7 @@ export class GiantWorm {
             dv = this.headVelocity.Multiply(deltaTime * 0.7)
             
         }
-        else {
+        else if (onlyMoveOutsideScreen) {
             this.headVelocity.Y += 0.000981 * deltaTime
             dv = this.headVelocity.Multiply(deltaTime)
 
@@ -211,7 +217,11 @@ export class GiantWorm {
         this.segments[0]!.style.rotate = (this.headVelocity.Angle(new Vector2(0, -1)) * -1).toString() + "deg"
         // console.log(this.segments[0]!.style.rotate)
 
-        for (let i = 1; i < this.segments.length; i++) {
+        if (this.positions[0]!.LengthTo(mousePos) < 50 && mouseClicked) {
+                this.Kill()
+        }
+
+        for (let i = 1; i < this.length; i++) {
             let desiredDistance = desiredSegmentDistance * this.texture_sizes[this.segment_texture_indices[i]!]!.Y * desiredSegmentScale
 
             if (this.positions[i]!.LengthTo(this.positions[i - 1]!) > desiredDistance) {
@@ -230,8 +240,6 @@ export class GiantWorm {
             }
 
             this.ApplyPositionToSegment(i, this.positions[i]!)
-
-            
         }
     }
 
@@ -303,82 +311,10 @@ export function CreateWormNode(length : number, dirName : string) {
         ]
     )
 
+    console.log("length: " + length)
+
     return worm
 }
-
-// export function CreateGiantWormNode(length : number) : GiantWorm {
-//     let worm = new GiantWorm(
-//         length,
-//         [
-//             "src/Giant_Worm/Head.png",
-//             "src/Giant_Worm/Body.png",
-//             "src/Giant_Worm/Tail.png"
-//         ],
-//         [
-//             new Vector2(18, 24),
-//             new Vector2(14, 18),
-//             new Vector2(14, 22)
-//         ]
-//     )
-
-//     return worm
-// }
-
-// export function CreateDiggerNode(length : number) : GiantWorm {
-//     let worm = new GiantWorm(
-//         length,
-//         [
-//             "src/Digger/Head.png",
-//             "src/Digger/Body.png",
-//             "src/Digger/Tail.png"
-//         ],
-//         [
-//             new Vector2(30, 34),
-//             new Vector2(18, 28),
-//             new Vector2(18, 36)
-//         ]
-//     )
-
-//     return worm
-// }
-
-// export function CreateDevourerNode(length : number) : GiantWorm {
-//     let worm = new GiantWorm(
-//         length,
-//         [
-//             "src/Devourer/Head.png",
-//             "src/Devourer/Body.png",
-//             "src/Devourer/Tail.png"
-//         ],
-//         [
-//             new Vector2(30, 36),
-//             new Vector2(22, 26),
-//             new Vector2(22, 32)
-//         ]
-//     )
-
-//     return worm
-// }
-
-// export function CreateBoneSerpentNode(length : number) : GiantWorm {
-//     let worm = new GiantWorm(
-//         length,
-//         [
-//             "src/Bone_Serpent/Head.png",
-//             "src/Bone_Serpent/Body.png",
-//             "src/Bone_Serpent/Tail.png"
-//         ],
-//         [
-//             new Vector2(42, 76),
-//             new Vector2(42, 24),
-//             new Vector2(22, 24)
-//         ]
-//     )
-
-//     return worm
-// }
-
-// mousePos = document.mouse
 
 onmousemove = (e) => {
     mousePos.X = e.pageX
