@@ -89,11 +89,15 @@ export function UpdateWormMovementMode() {
 }
 
 export function KillAllWorms() {
-    for (let i : number = 0; i < GiantWorm.activeWorms.length; i++) {
-        GiantWorm.activeWorms[i]?.Kill()
-    }
+    let input : HTMLInputElement = document.getElementById("wormCount") as HTMLInputElement
+    let previousValue = input.value
+    input.value = "0"
+    UpdateWormCount()
+    input.value = previousValue
+    UpdateWormCount()
 }
 
 window.addEventListener("wormRemoved", (e) => {
     UpdateWormCount()
 })
+

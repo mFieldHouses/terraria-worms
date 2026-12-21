@@ -69,9 +69,12 @@ export function UpdateWormMovementMode() {
     SetOnlyMoveOutsideScreen(document.getElementById("wormsModeOutsideScreen").checked);
 }
 export function KillAllWorms() {
-    for (let i = 0; i < GiantWorm.activeWorms.length; i++) {
-        GiantWorm.activeWorms[i]?.Kill();
-    }
+    let input = document.getElementById("wormCount");
+    let previousValue = input.value;
+    input.value = "0";
+    UpdateWormCount();
+    input.value = previousValue;
+    UpdateWormCount();
 }
 window.addEventListener("wormRemoved", (e) => {
     UpdateWormCount();
